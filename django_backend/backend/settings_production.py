@@ -25,7 +25,7 @@ if DATADOG_CONFIG['enabled']:
 DEBUG = False
 
 # Allowed hosts - Set via environment variable
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = ['*']
 
 # Security headers
 SECURE_BROWSER_XSS_FILTER = True
