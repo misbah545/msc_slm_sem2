@@ -26,3 +26,4 @@ django-unfold
 dj-database-url==2.1.0
 gunicorn
 whitenoise
+exponent_server_sdk
