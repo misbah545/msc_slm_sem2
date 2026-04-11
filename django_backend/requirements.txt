@@ -25,3 +25,4 @@ google-genai==0.3.0
 django-unfold
 dj-database-url==2.1.0
 gunicorn
+whitenoise
