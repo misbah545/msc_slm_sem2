@@ -79,21 +79,12 @@ DATABASES = {
 
 CACHES = {
     'default': {
-        'BACKEND': 'django_redis.cache.RedisCache',
-        'LOCATION': os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/1'),
-        'OPTIONS': {
-            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-            'CONNECTION_POOL_KWARGS': {'max_connections': 50},
-            'SOCKET_CONNECT_TIMEOUT': 5,
-            'SOCKET_TIMEOUT': 5,
-            'COMPRESSOR': 'django_redis.compressors.zlib.ZlibCompressor',
-        }
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
     }
 }
 
-# Session using Redis cache
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-SESSION_CACHE_ALIAS = 'default'
+# Session using database (default)
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
 # Celery Settings for Background Tasks
 # =====================================
@@ -114,13 +105,7 @@ CELERY_WORKER_MAX_TASKS_PER_CHILD = 1000
 
 CHANNEL_LAYERS = {
     'default': {
-        'BACKEND': 'channels_redis.core.RedisChannelLayer',
-        'CONFIG': {
-            'hosts': [(os.getenv('REDIS_HOST', '127.0.0.1'), int(os.getenv('REDIS_PORT', 6379)))],
-            'capacity': 3000,
-            'expiry': 10,
-            'symmetric_encryption_keys': [os.getenv('SECRET_KEY')],
-        },
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
     },
 }
 
@@ -305,8 +290,6 @@ if os.getenv('SENTRY_DSN'):
 
 HEALTH_CHECK_PATHS = [
     'django.db',
-    'django_redis',
-    'celery',
 ]
 
 # Performance Settings
