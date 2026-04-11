@@ -1,7 +1,22 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.contrib.auth.validators import UnicodeUsernameValidator
+
+class CustomUsernameValidator(UnicodeUsernameValidator):
+    regex = r'^[\w.@+ -]+$'
+    message = 'Enter a valid username. This value may contain only letters, numbers, spaces, and @/./+/-/_ characters.'
 
 class User(AbstractUser):
+    username_validator = CustomUsernameValidator()
+    username = models.CharField(
+        max_length=150,
+        unique=True,
+        help_text='Required. 150 characters or fewer. Letters, digits and @/./+/-/_/spaces only.',
+        validators=[username_validator],
+        error_messages={
+            'unique': "A user with that username already exists.",
+        },
+    )
 
     USER_TYPE_CHOICES = (
         ('ADMIN', 'Admin'),
@@ -45,6 +60,7 @@ class CustomerProfile(models.Model):
     longitude = models.DecimalField(max_digits=11, decimal_places=8, blank=True, null=True)
 
     loyalty_points = models.IntegerField(default=0)
+    profile_image = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
 
     def __str__(self):
         return self.user.username

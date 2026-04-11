@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from .models import User, CustomerProfile, DriverProfile
+from rest_framework.exceptions import AuthenticationFailed
+from accounts.models import User, CustomerProfile, DriverProfile
 
 
 # -------------------------
@@ -13,19 +14,40 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         token = super().get_token(user)
         
         # Add custom claims
-        token['user_type'] = user.user_type
-        token['username'] = user.username
-        token['email'] = user.email
+        token['user_type'] = getattr(user, 'user_type', None)
+        token['username'] = getattr(user, 'username', None)
+        token['email'] = getattr(user, 'email', None)
         
         return token
 
     def validate(self, attrs):
+        # Allow login via username, email, or phone
+        login_input = attrs.get('username')
+        password_input = attrs.get('password', '')
+        
+        user_obj = None
+        if login_input:
+            user_obj = User.objects.filter(email=login_input).first() or \
+                       User.objects.filter(phone=login_input).first() or \
+                       User.objects.filter(username=login_input).first()
+                       
+            if user_obj:
+                attrs['username'] = user_obj.username
+                if not user_obj.check_password(str(password_input)):
+                    raise AuthenticationFailed("Incorrect password. Please try again or use Forgot Password.")
+                if not user_obj.is_active:
+                    raise AuthenticationFailed("Account is inactive.")
+            else:
+                raise AuthenticationFailed("No account found with this username, email, or mobile. Please register.")
+                
         data = super().validate(attrs)
         
         # Add extra user info to response
-        data['user_type'] = self.user.user_type
-        data['username'] = self.user.username
-        data['user_id'] = self.user.id
+        user = getattr(self, 'user', None)
+        if user:
+            data['user_type'] = getattr(user, 'user_type', '')  # type: ignore
+            data['username'] = getattr(user, 'username', '')  # type: ignore
+            data['user_id'] = getattr(user, 'id', '')  # type: ignore
         
         return data
 
@@ -48,7 +70,8 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
             'country',
             'latitude',
             'longitude',
-            'loyalty_points'
+            'loyalty_points',
+            'profile_image'
         ]
 
 
@@ -79,6 +102,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             'id',
             'username',
             'email',
+            'phone',
             'password',
             'user_type',
             'fingerprint_enabled',
@@ -86,6 +110,14 @@ class RegisterSerializer(serializers.ModelSerializer):
             'customer_profile',
             'driver_profile'
         ]
+
+    def validate(self, data):
+        email = data.get('email')
+        if email and User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError({
+                'email': 'This email is already registered. Please use a different email. If you deleted your account, contact support to reuse it.'
+            })
+        return data
 
     def create(self, validated_data):
 
@@ -95,6 +127,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(
             username=validated_data['username'],
             email=validated_data['email'],
+            phone=validated_data.get('phone', ''),
             password=validated_data['password'],
             user_type=validated_data['user_type'],
             fingerprint_enabled=validated_data.get('fingerprint_enabled', False),

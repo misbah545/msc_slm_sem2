@@ -5,7 +5,7 @@ Environment Variable Loader and Validator for SmartLaundry
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from typing import Optional, Type, Union
+from typing import Optional, overload, Literal
 
 # Load .env file
 ENV_FILE = Path(__file__).parent / '.env'
@@ -38,49 +38,88 @@ class Config:
         return Config.BOOL_MAPPING[value]
 
     @staticmethod
-    def get_str(key: str, default: str = None, required: bool = False) -> str:
-        """Get string environment variable"""
+    @overload
+    @staticmethod
+    def get_str(key: str, default: str, required: Literal[False] = False) -> str: ...
+
+    @overload
+    @staticmethod
+    def get_str(key: str, default: None = None, required: Literal[False] = False) -> Optional[str]: ...
+
+    @overload
+    @staticmethod
+    def get_str(key: str, default: Optional[str] = None, required: Literal[True] = True) -> str: ...
+
+    @staticmethod
+    def get_str(key: str, default: Optional[str] = None, required: bool = False) -> Optional[str]:
+        """Get string environment variable."""
         value = os.getenv(key, default)
         if required and not value:
             raise EnvVarError(f"Required environment variable {key} is not set")
         return value
 
     @staticmethod
-    def get_int(key: str, default: int = None, required: bool = False) -> int:
-        """Get integer environment variable"""
-        value = os.getenv(key, default)
-        if required and value is None:
-            raise EnvVarError(f"Required environment variable {key} is not set")
-        if value is None:
-            return default
-        try:
-            return int(value)
-        except ValueError:
-            raise EnvVarError(f"Invalid integer value for {key}: {value}")
+    @overload
+    @staticmethod
+    def get_int(key: str, default: int, required: Literal[False] = False) -> int: ...
+
+    @overload
+    @staticmethod
+    def get_int(key: str, default: None = None, required: Literal[False] = False) -> Optional[int]: ...
+
+    @overload
+    @staticmethod
+    def get_int(key: str, default: Optional[int] = None, required: Literal[True] = True) -> int: ...
 
     @staticmethod
-    def get_float(key: str, default: float = None, required: bool = False) -> float:
-        """Get float environment variable"""
-        value = os.getenv(key, default)
-        if required and value is None:
-            raise EnvVarError(f"Required environment variable {key} is not set")
-        if value is None:
+    def get_int(key: str, default: Optional[int] = None, required: bool = False) -> Optional[int]:
+        """Get integer environment variable."""
+        raw = os.getenv(key)
+        if raw is None or raw == '':
+            if required:
+                raise EnvVarError(f"Required environment variable {key} is not set")
             return default
         try:
-            return float(value)
+            return int(raw)
         except ValueError:
-            raise EnvVarError(f"Invalid float value for {key}: {value}")
+            raise EnvVarError(f"Invalid integer value for {key}: {raw}")
 
     @staticmethod
-    def get_list(key: str, default: list = None, separator: str = ',') -> list:
-        """Get list environment variable (comma-separated by default)"""
+    @overload
+    @staticmethod
+    def get_float(key: str, default: float, required: Literal[False] = False) -> float: ...
+
+    @overload
+    @staticmethod
+    def get_float(key: str, default: None = None, required: Literal[False] = False) -> Optional[float]: ...
+
+    @overload
+    @staticmethod
+    def get_float(key: str, default: Optional[float] = None, required: Literal[True] = True) -> float: ...
+
+    @staticmethod
+    def get_float(key: str, default: Optional[float] = None, required: bool = False) -> Optional[float]:
+        """Get float environment variable."""
+        raw = os.getenv(key)
+        if raw is None or raw == '':
+            if required:
+                raise EnvVarError(f"Required environment variable {key} is not set")
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            raise EnvVarError(f"Invalid float value for {key}: {raw}")
+
+    @staticmethod
+    def get_list(key: str, default: Optional[list[str]] = None, separator: str = ',') -> list[str]:
+        """Get list environment variable (comma-separated by default)."""
         value = os.getenv(key)
         if not value:
             return default or []
         return [item.strip() for item in value.split(separator)]
 
     @staticmethod
-    def get_dict(key: str, separator: str = ';', delimiter: str = '=') -> dict:
+    def get_dict(key: str, separator: str = ';', delimiter: str = '=') -> dict[str, str]:
         """Get dictionary from environment variable (key=value;key=value)"""
         value = os.getenv(key, '')
         result = {}
@@ -92,9 +131,11 @@ class Config:
         return result
 
     @staticmethod
-    def get_choice(key: str, choices: list, default: str = None) -> str:
-        """Get environment variable with restricted choices"""
+    def get_choice(key: str, choices: list[str], default: Optional[str] = None) -> str:
+        """Get environment variable with restricted choices."""
         value = os.getenv(key, default)
+        if value is None:
+            raise EnvVarError(f"Required environment variable {key} is not set")
         if value not in choices:
             raise EnvVarError(f"{key} must be one of {choices}, got {value}")
         return value
@@ -111,6 +152,9 @@ class Config:
 DEBUG = Config.get_bool('DEBUG', False)
 ENVIRONMENT = Config.get_choice('ENVIRONMENT', ['development', 'staging', 'production'], 'production')
 SECRET_KEY = Config.get_str('SECRET_KEY', required=DEBUG is False)
+if SECRET_KEY is None:
+    # Helps type-checkers; runtime behavior already guarded by `required` above.
+    raise EnvVarError('Required environment variable SECRET_KEY is not set')
 
 # Database
 DB_ENGINE = Config.get_str('DB_ENGINE', 'django.db.backends.postgresql')

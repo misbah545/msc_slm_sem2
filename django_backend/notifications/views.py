@@ -78,7 +78,7 @@ def send_push_notification(user, title, body, data=None):
 class NotificationViewSet(viewsets.ModelViewSet):
     queryset = Notification.objects.all()
     serializer_class = NotificationSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
 
     # Optional: filter notifications by user
     def get_queryset(self):

@@ -53,13 +53,55 @@ class OrderViewSet(viewsets.ModelViewSet):
                 
                 # Also save to database
                 Notification.objects.create(
-                    user=order.customer,
-                    title=title,
                     message=body,
                 )
+
+            # Trigger billing if delivered
+            if new_status == 'DELIVERED':
+                from .utils import send_invoice_email
+                send_invoice_email(order)
             
             return Response({'status': 'Order status updated', 'new_status': new_status})
         return Response({'error': 'Invalid status'}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['post'])
+    def assign_driver(self, request, pk=None):
+        """Assign a driver to the order"""
+        from accounts.models import User
+        from notifications.views import send_push_notification
+        
+        order = self.get_object()
+        driver_id = request.data.get('driver_id')
+        
+        if not driver_id:
+            return Response({'error': 'driver_id is required'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            driver = User.objects.get(id=driver_id, user_type='DRIVER')
+        except User.DoesNotExist:
+            return Response({'error': 'Driver not found'}, status=status.HTTP_404_NOT_FOUND)
+            
+        order.driver = driver
+        order.status = 'ASSIGNED'
+        order.save()
+        
+        # Notify driver
+        send_push_notification(
+            driver,
+            "New Order Assigned",
+            f"You have been assigned order #{order.id} for pickup.",
+            {'order_id': order.id}
+        )
+        # Notify customer
+        if order.customer:
+            send_push_notification(
+                order.customer,
+                "Driver Assigned",
+                f"A driver has been assigned to pickup your order #{order.id}.",
+                {'order_id': order.id}
+            )
+            
+        return Response({'status': 'Driver assigned successfully', 'driver_id': driver.id})
 
     @action(detail=False, methods=['get'])
     def statistics(self, request):
@@ -182,6 +224,10 @@ class OrderViewSet(viewsets.ModelViewSet):
             f"Your order #{order.id} has been delivered!",
             {'order_id': order.id}
         )
+
+        # Trigger billing
+        from .utils import send_invoice_email
+        send_invoice_email(order)
         
         return Response({'status': 'Delivery proof uploaded'})
 

@@ -174,15 +174,15 @@ class _DataDashboardScreenState extends State<DataDashboardScreen> {
   }
 
   Widget _buildDriversTable() {
-    return Center(
+    return const Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.construction, size: 64, color: Colors.grey),
-          const SizedBox(height: 16),
-          const Text('👉 Go to "Driver Management"', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          const Text('tab from drawer to manage drivers', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          Icon(Icons.construction, size: 64, color: Colors.grey),
+          SizedBox(height: 16),
+          Text('👉 Go to "Driver Management"', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          SizedBox(height: 8),
+          Text('tab from drawer to manage drivers', style: TextStyle(fontSize: 12, color: Colors.grey)),
         ],
       ),
     );

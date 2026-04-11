@@ -8,5 +8,5 @@ router.register(r'customers', CustomerProfileViewSet, basename='customerprofile'
 router.register(r'drivers', DriverProfileViewSet, basename='driverprofile')
 
 urlpatterns = [
-    path('api/', include(router.urls)),
+    path('', include(router.urls)),
 ]

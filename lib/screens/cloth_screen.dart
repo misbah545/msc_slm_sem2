@@ -1,5 +1,5 @@
 import 'dart:io';
-
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +16,7 @@ class ClothScreen extends StatefulWidget {
 }
 
 class _ClothScreenState extends State<ClothScreen> {
-  File? _image;
+  XFile? _image;
   bool _loading = false;
   Map<String, dynamic>? _result;
 
@@ -24,7 +24,7 @@ class _ClothScreenState extends State<ClothScreen> {
     final picker = ImagePicker();
     final picked = await picker.pickImage(source: ImageSource.gallery);
     if (picked == null) return;
-    setState(() => _image = File(picked.path));
+    setState(() => _image = picked);
   }
 
   Future<void> _recognize() async {
@@ -33,7 +33,13 @@ class _ClothScreenState extends State<ClothScreen> {
 
     final appState = context.read<AppState>();
     final api = ApiClient(baseUrl: appState.baseUrl, token: appState.token);
-    final res = await api.recognizeCloth(_image!);
+    
+    dynamic content = _image!.path;
+    if (kIsWeb) {
+      content = await _image!.readAsBytes();
+    }
+    
+    final res = await api.recognizeCloth(content);
 
     setState(() {
       _result = res;
@@ -59,7 +65,9 @@ class _ClothScreenState extends State<ClothScreen> {
                 if (_image != null)
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.file(_image!, height: 180, fit: BoxFit.cover),
+                    child: kIsWeb 
+                      ? Image.network(_image!.path, height: 180, fit: BoxFit.cover)
+                      : Image.file(File(_image!.path), height: 180, fit: BoxFit.cover),
                   )
                 else
                   Container(

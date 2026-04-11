@@ -128,6 +128,12 @@
       "languageVersion": "3.8"
     },
     {
+      "name": "glassmorphism",
+      "rootUri": "file:///home/root123/.pub-cache/hosted/pub.dev/glassmorphism-3.0.0",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
       "name": "http",
       "rootUri": "file:///home/root123/.pub-cache/hosted/pub.dev/http-1.6.0",
       "packageUri": "lib/",

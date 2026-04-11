@@ -54,6 +54,69 @@ class _OrdersManagementScreenState extends State<OrdersManagementScreen> {
     }
   }
 
+  Future<void> _showAssignDriverDialog(BuildContext context, dynamic order) async {
+    final appState = context.read<AppState>();
+    final client = ApiClient(baseUrl: appState.baseUrl, token: appState.token);
+    final driversResponse = await client.getDrivers();
+    if (!context.mounted) return;
+
+    if (driversResponse['error'] != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading drivers: ${driversResponse['error']}'), backgroundColor: Colors.red),
+      );
+      return;
+    }
+
+    final drivers = driversResponse['drivers'] as List<dynamic>? ?? [];
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Assign Driver to Order #${order['id']}'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: drivers.length,
+              itemBuilder: (context, index) {
+                final driver = drivers[index];
+                return ListTile(
+                  title: Text(driver['username'] ?? 'Unknown'),
+                  subtitle: Text(driver['email'] ?? ''),
+                  onTap: () async {
+                    Navigator.pop(context);
+                    try {
+                      await client.assignDriver(order['id'], driver['id']);
+                      // ignore: use_build_context_synchronously
+if (!mounted) return;
+                      ScaffoldMessenger.of(this.context).showSnackBar(
+                        const SnackBar(content: Text('Driver assigned successfully'), backgroundColor: Colors.green),
+                      );
+                      _loadOrders();
+                    } catch (e) {
+                      // ignore: use_build_context_synchronously
+if (!mounted) return;
+                      ScaffoldMessenger.of(this.context).showSnackBar(
+                        SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+                      );
+                    }
+                  },
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -91,28 +154,40 @@ class _OrdersManagementScreenState extends State<OrdersManagementScreen> {
                         ),
                         title: Text('Order #${order['id']}'),
                         subtitle: Text('Status: ${order['status'] ?? 'PENDING'}'),
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (status) async {
-                            final appState = context.read<AppState>();
-                            final client = ApiClient(baseUrl: appState.baseUrl, token: appState.token);
-                            try {
-                              await client.updateAdminOrderStatus(order['id'], status);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Status updated to $status'), backgroundColor: Colors.green),
-                              );
-                              _loadOrders();
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-                              );
-                            }
-                          },
-                          itemBuilder: (BuildContext context) => [
-                            for (final status in ['PENDING', 'ASSIGNED', 'PICKED', 'IN_PROCESS', 'DELIVERED', 'CANCELLED'])
-                              PopupMenuItem<String>(
-                                value: status,
-                                child: Text(status),
-                              ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.person_add, color: Colors.blue),
+                              onPressed: () => _showAssignDriverDialog(context, order),
+                            ),
+                            PopupMenuButton<String>(
+                              onSelected: (status) async {
+                                final appState = context.read<AppState>();
+                                final client = ApiClient(baseUrl: appState.baseUrl, token: appState.token);
+                                final messenger = ScaffoldMessenger.of(context);
+                                try {
+                                  await client.updateAdminOrderStatus(order['id'], status);
+                                  if (!mounted) return;
+                                  messenger.showSnackBar(
+                                    SnackBar(content: Text('Status updated to $status'), backgroundColor: Colors.green),
+                                  );
+                                  _loadOrders();
+                                } catch (e) {
+                                  if (!mounted) return;
+                                  messenger.showSnackBar(
+                                    SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+                                  );
+                                }
+                              },
+                              itemBuilder: (BuildContext context) => [
+                                for (final status in ['PENDING', 'ASSIGNED', 'PICKED', 'IN_PROCESS', 'DELIVERED', 'CANCELLED'])
+                                  PopupMenuItem<String>(
+                                    value: status,
+                                    child: Text(status),
+                                  ),
+                              ],
+                            ),
                           ],
                         ),
                       ),

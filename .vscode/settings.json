@@ -1,0 +1,25 @@
+{
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/*.pyo": true,
+    "**/*.pyd": true,
+    ".git": true,
+    ".metadata": true,
+    ".flutter-plugins-dependencies": true,
+    ".dart_tool": true,
+    "android": false,
+    "ios": false,
+    "build": true
+  },
+  "python.analysis.extraPaths": [
+    "/home/root123/smart_laundry_app/django_backend"
+  ],
+  "python.defaultInterpreterPath": "/home/root123/smart_laundry_app/django_backend/venv/bin/python",
+  "python.venvPath": "/home/root123/smart_laundry_app/django_backend",
+  "python.languageServer": "Pylance",
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.useLibraryCodeForTypes": true,
+  "pyre.binary": "/home/root123/smart_laundry_app/django_backend/venv/bin/pyre",
+  "pyre.serverBinary": "/home/root123/smart_laundry_app/django_backend/venv/bin/pyre"
+}

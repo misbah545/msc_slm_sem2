@@ -1,0 +1,12 @@
+--- django_backend/accounts/serializers.py
++++ django_backend/accounts/serializers.py
+@@ -1,5 +1,8 @@
+ from rest_framework import serializers
+-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
++try:
++    from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
++except ImportError:
++    TokenObtainPairSerializer = object
+ from .models import User, CustomerProfile, DriverProfile
+ 
+ 

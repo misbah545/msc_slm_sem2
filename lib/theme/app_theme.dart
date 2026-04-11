@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color primary = Color(0xFF2B6CB0);
-  static const Color secondary = Color(0xFF38B2AC);
-  static const Color background = Color(0xFFF7FAFC);
+  static const Color primary = Color(0xFF0D9488); // Softer Teal
+  static const Color secondary = Color(0xFF0F766E);
+  static const Color accent = Color(0xFF2DD4BF);
+  static const Color background = Color(0xFFF8FAFC);
+  static const Color lightBackground = Color(0xFFFFFFFF);
   static const Color card = Color(0xFFFFFFFF);
 
   static ThemeData light() {

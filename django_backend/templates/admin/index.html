@@ -1,0 +1,136 @@
+{% extends 'admin/base.html' %}
+{% load i18n unfold %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    <!-- Custom Analysis Dashboard -->
+    <div class="mb-4">
+        <h2 class="text-xl font-bold text-base-900 dark:text-base-100">Welcome to Smart Laundry Admin! 🎉</h2>
+        <p class="text-sm text-base-500 dark:text-base-400 mt-1">Here is the latest data analysis of your platform.</p>
+    </div>
+
+    <!-- Top Main Stats -->
+    <div class="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Revenue Card -->
+        <div class="bg-white dark:bg-base-900 rounded-default shadow-xs border border-base-200 dark:border-base-800 p-6 flex flex-col justify-center text-center">
+            <h3 class="text-sm font-medium text-base-500 dark:text-base-400 mb-2">Total Revenue</h3>
+            <p class="text-4xl font-bold text-base-900 dark:text-base-100">₹{{ total_revenue|default:"0.00" }}</p>
+        </div>
+
+        <!-- Orders Growth Card -->
+        <div class="bg-white dark:bg-base-900 rounded-default shadow-xs border border-base-200 dark:border-base-800 p-6 flex flex-col justify-center text-center">
+            <h3 class="text-sm font-medium text-base-500 dark:text-base-400 mb-2">Total Orders</h3>
+            <p class="text-4xl font-bold text-primary-600 dark:text-primary-500">{{ total_orders|default:"0" }}</p>
+        </div>
+
+        <!-- Customer Base Card -->
+        <div class="bg-white dark:bg-base-900 rounded-default shadow-xs border border-base-200 dark:border-base-800 p-6 flex flex-col justify-center text-center">
+            <h3 class="text-sm font-medium text-base-500 dark:text-base-400 mb-2">Total Customers</h3>
+            <p class="text-4xl font-bold text-base-900 dark:text-base-100">{{ total_customers|default:"0" }}</p>
+        </div>
+    </div>
+
+    <div class="mb-8 grid grid-cols-1 md:grid-cols-4 gap-4 mt-8">
+        
+        <!-- Add New Order -->
+        <a href="/admin/orders/order/add/" style="text-decoration: none;" class="bg-primary-600 hover:bg-primary-700 text-white rounded-default shadow-xs p-6 flex flex-col items-center justify-center text-center transition-colors cursor-pointer">
+            <svg class="w-8 h-8 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            <h3 class="font-bold text-white mb-1">New Order</h3>
+            <span class="text-xs text-primary-100">Create new delivery</span>
+        </a>
+
+        <!-- Send Alert / Notification -->
+        <a href="/admin/notifications/notification/add/" style="text-decoration: none;" class="bg-base-800 hover:bg-base-700 text-white border border-base-700 rounded-default shadow-xs p-6 flex flex-col items-center justify-center text-center transition-colors cursor-pointer">
+            <svg class="w-8 h-8 mb-3 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            <h3 class="font-bold text-white mb-1">Send Alert</h3>
+            <span class="text-xs text-base-300">Broadcast message</span>
+        </a>
+
+        <!-- Add Driver -->
+        <a href="/admin/accounts/driverprofile/add/" style="text-decoration: none;" class="bg-base-800 hover:bg-base-700 text-white border border-base-700 rounded-default shadow-xs p-6 flex flex-col items-center justify-center text-center transition-colors cursor-pointer">
+            <svg class="w-8 h-8 mb-3 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <h3 class="font-bold text-white mb-1">Add Driver</h3>
+            <span class="text-xs text-base-300">Register employee</span>
+        </a>
+
+        <!-- View Payments -->
+        <a href="/admin/payments/invoice/" style="text-decoration: none;" class="bg-base-800 hover:bg-base-700 text-white border border-base-700 rounded-default shadow-xs p-6 flex flex-col items-center justify-center text-center transition-colors cursor-pointer">
+             <svg class="w-8 h-8 mb-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <h3 class="font-bold text-white mb-1">Financials</h3>
+            <span class="text-xs text-base-300">Check invoices</span>
+        </a>
+    </div>
+
+    <!-- Clean Bottom Section: Analytics & Status -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8 mb-8">
+        
+        <!-- Delivery Pipeline -->
+        <div class="bg-white dark:bg-base-900 rounded-default shadow-xs border border-base-200 dark:border-base-800 p-6">
+            <h3 class="text-lg font-bold text-base-900 dark:text-base-100 mb-6 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                Order Fulfillment
+            </h3>
+            
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Pending -->
+                <div class="flex items-center p-4 bg-base-50 dark:bg-base-800 rounded-lg">
+                    <div class="w-10 h-10 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center text-yellow-600 dark:text-yellow-500 shrink-0 border border-yellow-200 dark:border-yellow-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div class="ml-4 grow">
+                        <span class="text-sm font-semibold text-base-800 dark:text-base-300 uppercase block mb-1">Processing Processing</span>
+                        <span class="text-2xl font-bold text-base-900 dark:text-base-100">{{ pending_orders|default:"0" }}</span>
+                    </div>
+                </div>
+
+                <!-- Delivered -->
+                <div class="flex items-center p-4 bg-base-50 dark:bg-base-800 rounded-lg">
+                    <div class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-500 shrink-0 border border-green-200 dark:border-green-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <div class="ml-4 grow">
+                        <span class="text-sm font-semibold text-base-800 dark:text-base-300 uppercase block mb-1">Successfully Delivered</span>
+                        <span class="text-2xl font-bold text-base-900 dark:text-base-100">{{ delivered_orders|default:"0" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fleet Overview Widget -->
+        <div class="bg-white dark:bg-base-900 rounded-default shadow-xs border border-base-200 dark:border-base-800 p-6">
+            <h3 class="text-lg font-bold text-base-900 dark:text-base-100 mb-6 flex items-center gap-2">
+                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                Current Fleet Status
+            </h3>
+            
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Active vs Offline Stats -->
+                <div class="flex items-center p-4 bg-base-50 dark:bg-base-800 rounded-lg">
+                    <div class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-500 shrink-0 border border-green-200 dark:border-green-800">
+                        <span class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></span>
+                    </div>
+                    <div class="ml-4 grow">
+                        <span class="text-sm font-semibold text-base-800 dark:text-base-300 uppercase block mb-1">Active / Available</span>
+                        <span class="text-2xl font-bold text-base-900 dark:text-base-100">{{ available_drivers|default:"0" }}</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center p-4 bg-base-50 dark:bg-base-800 rounded-lg">
+                    <div class="w-10 h-10 rounded-full bg-base-100 dark:bg-base-700 flex items-center justify-center text-base-500 shrink-0 border border-base-200 dark:border-base-600">
+                        <svg class="w-5 h-5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </div>
+                    <div class="ml-4 grow">
+                        <span class="text-sm font-semibold text-base-800 dark:text-base-300 uppercase block mb-1">Total Registered Drivers</span>
+                        <span class="text-2xl font-bold text-base-900 dark:text-base-100">{{ total_drivers|default:"0" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+--- django_backend/accounts/views.py
++++ django_backend/accounts/views.py
+@@ -3,8 +3,11 @@
+ from rest_framework.response import Response
+ from .models import User, CustomerProfile, DriverProfile
+ from .serializers import RegisterSerializer, UserSerializer, CustomerProfileSerializer, DriverProfileSerializer
+ from rest_framework import status
++from django.core.mail import send_mail
++from django.contrib.auth.tokens import default_token_generator
++from django.conf import settings
+ 
+ # -------------------------
+ # User Registration / CRUD
+ # -------------------------
+@@ -19,8 +22,30 @@
+         if serializer.is_valid():
+             user = serializer.save()
+             return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
++        
++    @action(detail=False, methods=['post'], url_path='forgot-password')
++    def forgot_password(self, request):
++        email = request.data.get('email')
++        if not email:
++            return Response({'error': 'Email is required.'}, status=status.HTTP_400_BAD_REQUEST)
++            
++        try:
++            user = User.objects.get(email=email)
++            token = default_token_generator.make_token(user)
++            reset_link = f"http://localhost:8000/reset-password?token={token}&email={user.email}"
++            
++            send_mail(
++                subject="Password Reset - Smart Laundry App",
++                message=f"Hi {user.username},\n\nYou requested a password reset. Click the link below to reset your password:\n\n{reset_link}\n\nIf you did not request this, please ignore this email.",
++                from_email=settings.DEFAULT_FROM_EMAIL,
++                recipient_list=[user.email],
++                fail_silently=False,
++            )
++            return Response({'status': 'success', 'message': 'Password reset sent.'}, status=status.HTTP_200_OK)
++        except User.DoesNotExist:
++            # Always return success to prevent email enumeration
++            return Response({'status': 'success', 'message': 'Password reset sent.'}, status=status.HTTP_200_OK)
+ 
+ # -------------------------
+ # Customer Profile ViewSet

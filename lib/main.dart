@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import 'core/app_state.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'screens/customer_dashboard_screen.dart';
+import 'screens/driver_dashboard_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -20,8 +22,9 @@ class SmartLaundryApp extends StatelessWidget {
       create: (_) => AppState()..loadFromStorage(),
       child: MaterialApp(
         title: 'Smart Laundry',
+        debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
-        home: const AppEntry(),
+        home: const SplashScreen(),
       ),
     );
   }
@@ -41,6 +44,8 @@ class AppEntry extends StatelessWidget {
     // Route based on user type
     if (appState.isAdmin) {
       return const AdminDashboardScreen();
+    } else if (appState.isDriver) {
+      return const DriverDashboardScreen();
     } else {
       return const CustomerDashboardScreen();
     }

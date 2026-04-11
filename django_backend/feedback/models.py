@@ -12,6 +12,7 @@ class Feedback(models.Model):
 
     customer = models.ForeignKey(User, on_delete=models.CASCADE, related_name='customer_feedbacks')
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='order_feedbacks')
+    cloth = models.ForeignKey('orders.Cloth', on_delete=models.CASCADE, null=True, blank=True, related_name='cloth_feedbacks')
     driver = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='driver_feedbacks')
     rating = models.IntegerField()
     comments = models.TextField()
@@ -23,6 +24,7 @@ class Feedback(models.Model):
             models.Index(fields=['order'], name='feedback_order_idx'),
             models.Index(fields=['customer'], name='feedback_customer_idx'),
             models.Index(fields=['driver'], name='feedback_driver_idx'),
+            models.Index(fields=['cloth'], name='feedback_cloth_idx'),
             models.Index(fields=['rating'], name='feedback_rating_idx'),
             models.Index(fields=['-created_at'], name='feedback_recent_idx'),
             models.Index(fields=['rating', '-created_at'], name='feedback_rating_date_idx'),

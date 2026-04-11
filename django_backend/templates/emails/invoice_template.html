@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Laundry Invoice</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #0F766E, #14B8A6);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .invoice-details {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+        .invoice-details p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .order-table th {
+            text-align: left;
+            border-bottom: 2px solid #f0f0f0;
+            padding: 10px 5px;
+            color: #0F766E;
+            font-size: 14px;
+        }
+        .order-table td {
+            padding: 12px 5px;
+            border-bottom: 1px solid #f9f9f9;
+            font-size: 15px;
+        }
+        .total-section {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .total-row.grand-total {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #ddd;
+            font-weight: bold;
+            font-size: 18px;
+            color: #0F766E;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #888;
+            font-size: 12px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background-color: #D1FAE5;
+            color: #065F46;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SMART LAUNDRY</h1>
+            <p>Premium Fabric Care Services</p>
+        </div>
+        <div class="content">
+            <div class="greeting">Hello {{ customer.username }},</div>
+            <p>Great news! Your laundry order has been delivered successfully. Here is your digital invoice.</p>
+            
+            <div class="invoice-details">
+                <p><strong>Order ID:</strong> #{{ order.id }}</p>
+                <p><strong>Date:</strong> {{ date }}</p>
+                <p><strong>Status:</strong> <span class="badge">Delivered</span></p>
+            </div>
+
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in clothes %}
+                    <tr>
+                        <td>{{ item.cloth_type }} ({{ item.color }})</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ item.price_per_item }}</td>
+                        <td>₹{{ item.price_per_item|multiply:item.quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="total-section">
+                {% with subtotal=order.total_amount|add:discount %}
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ subtotal }}</span>
+                </div>
+                {% if discount > 0 %}
+                <div class="total-row" style="color: #ef4444;">
+                    <span>Discount Applied</span>
+                    <span>-₹{{ discount }}</span>
+                </div>
+                {% endif %}
+                <div class="total-row grand-total">
+                    <span>Total Paid</span>
+                    <span>₹{{ total_amount }}</span>
+                </div>
+                {% endwith %}
+            </div>
+
+            <p style="margin-top: 30px; line-height: 1.6;">
+                Thank you for choosing <strong>Smart Laundry</strong>. We hope you are satisfied with our service. 
+                If you have any questions regarding this invoice, please contact our support team.
+            </p>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 Smart Laundry Management System. All rights reserved.</p>
+            <p>123 Laundry Lane, Clean City, India</p>
+        </div>
+    </div>
+</body>
+</html>

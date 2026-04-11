@@ -15,18 +15,19 @@ urlpatterns = [
     path('api/admin/', include('backend.admin_urls')),
 
     # Accounts / Authentication
-    path('api/accounts/', include('accounts.urls')),
+    path('api/', include('accounts.urls')),
     path('api/login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # Other apps APIs
-    path('api/orders/', include('orders.urls')),
-    path('api/complaints/', include('complaints.urls')),
-    path('api/feedbacks/', include('feedback.urls')),
-    path('api/notifications/', include('notifications.urls')),
-    path('api/invoices/', include('payments.urls')),
+    path('api/', include('orders.urls')),
+    path('api/', include('complaints.urls')),
+    path('api/', include('feedback.urls')),
+    path('api/', include('notifications.urls')),
+    path('api/', include('payments.urls')),
     path('api/chatbot/', include('services.urls')),
     path('api/ai/', include('ai_predictions.urls')),
-    path('api/messaging/', include('messaging.urls')),
-    path('api/tracking/', include('tracking.urls')),
+    path('api/', include('messaging.urls')),
+    path('api/', include('tracking.urls')),
+    path('api/', include('content.urls')),
 ]

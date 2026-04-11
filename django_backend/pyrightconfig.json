@@ -1,0 +1,12 @@
+{
+    "executionEnvironments": [
+        {
+            "root": ".",
+            "pythonVersion": "3.12",
+            "venv": "venv"
+        }
+    ],
+    "venvPath": ".",
+    "venv": "venv",
+    "typeCheckingMode": "basic"
+}

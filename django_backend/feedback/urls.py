@@ -6,5 +6,5 @@ router = DefaultRouter()
 router.register(r'feedbacks', FeedbackViewSet, basename='feedback')
 
 urlpatterns = [
-    path('api/', include(router.urls)),
+    path('', include(router.urls)),
 ]

@@ -10,6 +10,7 @@
         "cupertino_icons",
         "fl_chart",
         "flutter",
+        "glassmorphism",
         "http",
         "image_picker",
         "intl",
@@ -45,6 +46,13 @@
         "stream_channel",
         "test_api",
         "vector_math"
+      ]
+    },
+    {
+      "name": "glassmorphism",
+      "version": "3.0.0",
+      "dependencies": [
+        "flutter"
       ]
     },
     {

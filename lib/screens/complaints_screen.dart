@@ -64,22 +64,22 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           ElevatedButton(
             onPressed: () async {
+              final dialogNavigator = Navigator.of(context);
+              final rootMessenger = ScaffoldMessenger.of(this.context);
               try {
                 await client.resolveComplaint(complaintId, controller.text);
-                if (mounted) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Complaint resolved'), backgroundColor: Colors.green),
-                  );
-                  _loadComplaints();
-                }
+                if (!mounted) return;
+                dialogNavigator.pop();
+                rootMessenger.showSnackBar(
+                  const SnackBar(content: Text('Complaint resolved'), backgroundColor: Colors.green),
+                );
+                _loadComplaints();
               } catch (e) {
-                if (mounted) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-                  );
-                }
+                if (!mounted) return;
+                dialogNavigator.pop();
+                rootMessenger.showSnackBar(
+                  SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+                );
               }
             },
             child: const Text('Resolve'),

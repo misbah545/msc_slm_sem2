@@ -25,6 +25,7 @@
 .pub-cache/
 .pub/
 /build/
+**/build/
 /coverage/
 
 # Android Studio
@@ -40,6 +41,9 @@ venv/
 .venv/
 env/
 .env/
+.env
+.env.*
+!.env.example
 bin/
 lib/
 lib64/
