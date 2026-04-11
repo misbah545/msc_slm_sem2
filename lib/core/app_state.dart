@@ -7,7 +7,7 @@ class AppState extends ChangeNotifier {
   String? _username;
   String? _userType;
   int? _userId;
-  String _baseUrl = 'http://127.0.0.1:8000';
+  String _baseUrl = 'https://smart-laundy-backend.onrender.com';
   List<Map<String, dynamic>> _bagItems = [];
 
   String? get token => _token;
