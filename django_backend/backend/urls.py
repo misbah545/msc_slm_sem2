@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include
+from django.http import JsonResponse
 from rest_framework_simplejwt.views import TokenRefreshView
 from accounts.serializers import CustomTokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -7,7 +8,18 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
 
+def api_root(request):
+    return JsonResponse({
+        "status": "success",
+        "message": "Smart Laundry API is LIVE and running correctly!",
+        "version": "1.0",
+        "documentation": "/admin/"
+    })
+
 urlpatterns = [
+    # API Welcome page
+    path('', api_root, name='api_root'),
+    
     # Django Admin panel
     path('admin/', admin.site.urls),
     
