@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements
-COPY requirements.txt .
+COPY django_backend/requirements.txt requirements.txt
 
 # Install Python dependencies
 RUN pip install --user --no-cache-dir -r requirements.txt
@@ -37,7 +37,7 @@ RUN useradd -m -u 1000 smartlaundry && \
 COPY --from=builder --chown=smartlaundry:smartlaundry /root/.local /home/smartlaundry/.local
 
 # Copy application code
-COPY --chown=smartlaundry:smartlaundry . .
+COPY --chown=smartlaundry:smartlaundry django_backend/ .
 
 # Set environment
 ENV PATH=/home/smartlaundry/.local/bin:$PATH \
