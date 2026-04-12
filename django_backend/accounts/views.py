@@ -38,13 +38,17 @@ class UserViewSet(viewsets.ModelViewSet):
             user.set_password(new_password)
             user.save()
             
-            send_mail(
-                subject="New Password - Smart Laundry App",
-                message=f"Hi {user.username},\n\nYou requested a password reset. Your new generated password is: {new_password}\n\nPlease login and change it from your profile settings as soon as possible.",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=False,
-            )
+            try:
+                send_mail(
+                    subject="New Password - Smart Laundry App",
+                    message=f"Hi {user.username},\n\nYou requested a password reset. Your new generated password is: {new_password}\n\nPlease login and change it from your profile settings as soon as possible.",
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[user.email],
+                    fail_silently=False,
+                )
+            except Exception as e:
+                return Response({'error': f'Failed to send email. Check SMTP setup: {str(e)}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                
             return Response({'status': 'success', 'message': 'New password sent to email.'}, status=status.HTTP_200_OK)
         except User.DoesNotExist:
             # Always return success to prevent email enumeration
