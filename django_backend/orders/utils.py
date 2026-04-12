@@ -47,12 +47,15 @@ def send_invoice_email(order):
     html_content = render_to_string('emails/invoice_template.html', context)
     text_content = strip_tags(html_content)
 
-    try:
-        msg = EmailMultiAlternatives(subject, text_content, from_email, to_email)
-        msg.attach_alternative(html_content, "text/html")
-        msg.send()
-        print(f"Invoice email sent to {order.customer.email}")
-        return True
-    except Exception as e:
-        print(f"Error sending email: {str(e)}")
-        return False
+    import threading
+    def send_email_task():
+        try:
+            msg = EmailMultiAlternatives(subject, text_content, from_email, to_email)
+            msg.attach_alternative(html_content, "text/html")
+            msg.send()
+            print(f"Invoice email sent to {order.customer.email}")
+        except Exception as e:
+            print(f"Error sending email: {str(e)}")
+
+    threading.Thread(target=send_email_task).start()
+    return True

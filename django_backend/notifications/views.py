@@ -53,24 +53,25 @@ def send_push_notification(user, title, body, data=None):
     if not messages:
         return False
     
-    # Send via Expo
-    try:
-        client = PushClient()
-        tickets = client.publish_multiple(messages)
-        
-        # Check for errors and remove invalid tokens
-        for i, ticket in enumerate(tickets):
-            if ticket.get('status') == 'error':
-                error_type = ticket.get('details', {}).get('error')
-                if error_type == 'DeviceNotRegistered':
-                    # Remove invalid token
-                    DeviceToken.objects.filter(token=list(tokens)[i]).delete()
-                    
-        return True
-        
-    except (PushServerError, ConnectionError, HTTPError) as e:
-        print(f"Push notification failed: {e}")
-        return False
+    import threading
+    def send_push_task():
+        # Send via Expo
+        try:
+            client = PushClient()
+            tickets = client.publish_multiple(messages)
+            
+            # Check for errors and remove invalid tokens
+            for i, ticket in enumerate(tickets):
+                if ticket.get('status') == 'error':
+                    error_type = ticket.get('details', {}).get('error')
+                    if error_type == 'DeviceNotRegistered':
+                        # Remove invalid token
+                        DeviceToken.objects.filter(token=list(tokens)[i]).delete()
+        except (PushServerError, ConnectionError, HTTPError) as e:
+            print(f"Push notification failed: {e}")
+
+    threading.Thread(target=send_push_task).start()
+    return True
 
 # -------------------------
 # Notification ViewSet
