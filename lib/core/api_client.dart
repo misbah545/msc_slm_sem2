@@ -542,9 +542,9 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> updateDriverOrderStatus(int orderId, String status) async {
-    final url = Uri.parse('$baseUrl/api/orders/$orderId/driver_update_status/');
+    final url = Uri.parse('$baseUrl/api/orders/$orderId/update_status/');
     try {
-      final res = await http.put(
+      final res = await http.post(
         url,
         headers: _headers,
         body: jsonEncode({'status': status}),
