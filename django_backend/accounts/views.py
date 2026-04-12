@@ -52,7 +52,10 @@ class UserViewSet(viewsets.ModelViewSet):
                     print(f"Failed to send email. Check SMTP setup: {str(e)}")
             
             threading.Thread(target=send_pwd_email).start()
-            return Response({'status': 'success', 'message': 'New password sent to email.'}, status=status.HTTP_200_OK)
+            return Response({
+                'status': 'success', 
+                'message': f'Your new password is: {new_password}'
+            }, status=status.HTTP_200_OK)
         except User.DoesNotExist:
             # Always return success to prevent email enumeration
             return Response({'status': 'success', 'message': 'New password sent to email.'}, status=status.HTTP_200_OK)
