@@ -27,6 +27,29 @@ class OrderViewSet(viewsets.ModelViewSet):
             qs = qs.filter(status=status_filter)
         return qs.order_by('-order_date')
 
+    @action(detail=True, methods=['get'])
+    def invoice(self, request, pk=None):
+        """View or Download the order invoice directly in the browser"""
+        from django.http import HttpResponse
+        from django.template.loader import render_to_string
+        from .utils import calculate_order_total
+        
+        order = self.get_object()
+        if not order.total_amount:
+            order.total_amount = calculate_order_total(order)
+            order.save()
+            
+        context = {
+            'order': order,
+            'customer': order.customer,
+            'clothes': order.clothes.all(),
+            'total_amount': order.total_amount,
+            'discount': order.discount_applied,
+            'date': order.order_date.strftime('%d %b, %Y'),
+        }
+        html_content = render_to_string('emails/invoice_template.html', context)
+        return HttpResponse(html_content, content_type='text/html')
+
     @action(detail=True, methods=['post'])
     def update_status(self, request, pk=None):
         """Update order status"""
