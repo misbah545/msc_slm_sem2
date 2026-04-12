@@ -53,6 +53,7 @@ class OrderViewSet(viewsets.ModelViewSet):
                 
                 # Also save to database
                 Notification.objects.create(
+                    user=order.customer,
                     message=body,
                 )
 
